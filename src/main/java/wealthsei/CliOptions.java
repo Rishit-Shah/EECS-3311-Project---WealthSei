@@ -26,6 +26,7 @@ final class CliOptions {
               -LLMAPI            use the Claude API; stop with an error if no API key is configured
               -no-ai             do not call the API even if a key is configured (rules and templates only)
               -data-dir <dir>    folder for saved data (default: WEALTHSEI_HOME, else ~/.wealthsei)
+              --eval-session     evaluation mode: read one JSON line per input from stdin, write one JSON line per answer
               -help              show this text
 
             The API key is read from the .env file in the current folder or the ANTHROPIC_API_KEY variable.""";
@@ -35,14 +36,16 @@ final class CliOptions {
     private final boolean requireAi;
     private final boolean noAi;
     private final boolean help;
+    private final boolean evalSession;
     private final List<String> command;
 
-    private CliOptions(Path input, Path dataDir, boolean requireAi, boolean noAi, boolean help, List<String> command) {
+    private CliOptions(Path input, Path dataDir, boolean requireAi, boolean noAi, boolean help, boolean evalSession, List<String> command) {
         this.input = input;
         this.dataDir = dataDir;
         this.requireAi = requireAi;
         this.noAi = noAi;
         this.help = help;
+        this.evalSession = evalSession;
         this.command = List.copyOf(command);
     }
 
@@ -53,6 +56,7 @@ final class CliOptions {
         boolean requireAi = false;
         boolean noAi = false;
         boolean help = false;
+        boolean evalSession = false;
         List<String> command = new ArrayList<>();
         int i = 0;
         while (i < args.length) {
@@ -68,6 +72,7 @@ final class CliOptions {
                     }
                     case "llmapi" -> requireAi = true;
                     case "no-ai" -> noAi = true;
+                    case "eval-session" -> evalSession = true;
                     case "help", "h" -> help = true;
                     default -> throw new IllegalArgumentException("Unknown option '" + arg + "'. Use -help to see the options.");
                 }
@@ -82,7 +87,10 @@ final class CliOptions {
         if (input != null && !command.isEmpty()) {
             throw new IllegalArgumentException("Use either -input <file> or a command, not both.");
         }
-        return new CliOptions(input, dataDir, requireAi, noAi, help, command);
+        if (evalSession && (input != null || !command.isEmpty())) {
+            throw new IllegalArgumentException("--eval-session cannot be combined with -input or a command.");
+        }
+        return new CliOptions(input, dataDir, requireAi, noAi, help, evalSession, command);
     }
 
     private static String value(String[] args, int index, String option) {
@@ -108,6 +116,11 @@ final class CliOptions {
 
     boolean noAi() {
         return noAi;
+    }
+
+    /** True for {@code --eval-session}: answer JSON-line inputs from standard input (used by the KUMA evaluation runner). */
+    boolean evalSession() {
+        return evalSession;
     }
 
     boolean help() {

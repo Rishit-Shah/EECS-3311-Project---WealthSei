@@ -40,6 +40,24 @@ public final class Main {
             System.out.println(CliOptions.USAGE);
             return;
         }
+        if (options.evalSession()) {
+            LlmConfig evalConfig = options.noAi() ? LlmConfig.none() : LlmConfig.load(Path.of(".env"), System.getenv());
+            if (options.requireAi() && !evalConfig.hasKey()) {
+                System.err.println("Error: -LLMAPI needs an API key (ANTHROPIC_API_KEY).");
+                System.exit(2);
+                return;
+            }
+            // stdout carries JSON only: the call log goes to stderr
+            LLMProvider evalProvider = LLMProviders.create(evalConfig, System.err::println);
+            try (BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
+                int code = EvalSession.run(in, new java.io.PrintStream(System.out, true, StandardCharsets.UTF_8), System.err,
+                        evalProvider, evalConfig);
+                if (code != 0) {
+                    System.exit(code);
+                }
+            }
+            return;
+        }
         Path dataDir = options.dataDir() != null ? options.dataDir() : dataDirectory();
         LlmConfig config = options.noAi() ? LlmConfig.none() : LlmConfig.load(Path.of(".env"), System.getenv());
         if (options.requireAi() && !config.hasKey()) {

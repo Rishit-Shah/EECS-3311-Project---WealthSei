@@ -56,4 +56,17 @@ class CliOptionsTest {
         assertTrue(CliOptions.parse(new String[] {"-help"}).help());
         assertTrue(CliOptions.USAGE.contains("-input <file>"));
     }
+
+    @Test
+    void evalSessionAcceptsOneOrTwoDashes() {
+        assertTrue(CliOptions.parse(new String[] {"--eval-session"}).evalSession());
+        assertTrue(CliOptions.parse(new String[] {"-eval-session", "-LLMAPI"}).evalSession());
+        assertFalse(CliOptions.parse(new String[0]).evalSession());
+    }
+
+    @Test
+    void evalSessionCannotBeCombinedWithAFileOrACommand() {
+        assertThrows(IllegalArgumentException.class, () -> CliOptions.parse(new String[] {"--eval-session", "-input", "t.txt"}));
+        assertThrows(IllegalArgumentException.class, () -> CliOptions.parse(new String[] {"--eval-session", "safe"}));
+    }
 }
