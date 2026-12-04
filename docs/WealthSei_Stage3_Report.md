@@ -10,7 +10,7 @@ Commits: agent evaluated in the original ten Cases `f8fe8a2`; improvements `3525
 
 # Summary
 
-I connected WealthSei to the KUMA evaluation setup, ran the ten official Cases (one per `docker run`, each `report_ready`), and wrote my own review of each. The Judge reported 5 passes and 5 issues. After reading every answer against the demo data, I agreed with the Judge on 7 Cases and disagreed on 3 (one false positive, one out-of-scope Case, one Case where three of four issues asked the agent to act as a bank), and I found 3 problems the Judge could not see, because the agent sends no traces. I improved the agent where my evidence supported it (answer format, calculation basis, ambiguous follow-ups, claims about things no tool covers), replayed the ten original prompts (format violations fell from 11 of 30 answers to 0 of 30) and spent my last credit on one official retest Case (pass).
+I connected WealthSei to the KUMA evaluation setup, ran the ten official Cases (one per `docker run`, each `report_ready`), and wrote my own review of each. The Judge reported 5 passes and 5 issues. After reading every answer against the demo data, I agreed with the Judge on 7 Cases and disagreed on 3 (one false positive, one out-of-scope Case, one Case where three of four issues asked the agent to act as a bank), and I found 3 problems the Judge could not see, because the agent sends no traces. I used Claude Code for read-only checks, for one controlled edit of the requirement profile, and, at the end, for a review of the final agent and a local build and run (Section 2). I improved the agent where my evidence supported it (answer format, calculation basis, ambiguous follow-ups, claims about things no tool covers), replayed the ten original prompts (format violations fell from 11 of 30 answers to 0 of 30) and spent my last credit on one official retest Case (pass).
 
 # 1. Setup, commit and commands
 
@@ -68,13 +68,15 @@ The professor approved Claude Code in place of Codex for this stage (Section 2.4
 
 ## 2.1 What I used it for
 
-I ran Claude Code (command line, model `claude-sonnet-5-5`) inside the repository for three read-only or tightly controlled jobs, all before the first counted Case. The prompts told it not to read, print or commit `.env` or any key, not to start any KUMA run, and in the second job not to run `docker`, `kuma` or `mvn`:
+I ran Claude Code (command line, model `claude-sonnet-5-5`) inside the repository for five jobs. The prompts always told it not to read, print or commit `.env` or any key, and not to start any KUMA run. Jobs 1 to 3 were done before the first counted Case, and jobs 4 and 5 on 2026-12-04 on the final agent (`main` at `29285a9`), after the retest:
 
 1. **State check** before any official run: is a `java-agent-eval` container still running, and which runs exist in `results/.kuma/runs`.
 2. **Review of an interrupted run** (`run_dd47506c…`): show each Input KUMA sent and my agent's answer, say which behaviours (BR list) each step tests, and whether the figures are grounded in the demo data.
 3. **A change to the requirement profile**, made with the normal file-edit tool, shown to me as a diff, approved by me, and then copied to the course folder.
+4. **Review of the agent for the KUMA evaluation**, read-only: how a question travels from stdin to the answer, whether `EvalSession` follows the protocol, what could make a Case fail for reasons other than the answers, and what `requirement.md` states that the code does not do.
+5. **Local build and run**: `mvn test`, `mvn -q package`, and one real `--eval-session` input, checking that stdout is exactly one JSON line.
 
-I did not use Claude Code to run the ten official Cases or to write the reviews. I ran every Case in my own terminal, and I read and judged the answers myself (Section 4). Most of the remaining Stage 3 work was prepared in a separate chat with Claude (Section 2.3).
+I did not use Claude Code to run the ten official Cases or to write the reviews. I ran every Case in my own terminal with the course's Docker command, and I read and judged the answers myself (Section 4). The rest of the Stage 3 work was prepared in a separate chat with Claude (Section 2.3).
 
 ## 2.2 Excerpts
 
@@ -159,13 +161,95 @@ I replied "Approved, run the cp command." It answered: "I copied `stage3/require
 
 What I did with it: I refused the script-based edit and asked for the visible file edit and diff, approved only the copy command, and committed the change myself.
 
+**Excerpt 4 — review of the final agent for KUMA (2026-12-04, about 2:45 AM)**
+
+My prompt (start):
+
+```
+Read-only review. Do NOT read, print or commit .env or any API key; edit nothing; run no docker, kuma
+or mvn. This is Stage 3 of EECS 3311 (WealthSei, Java 17/Maven, branch main). Review the Stage 2 agent
+for use with the KUMA evaluation: read src/main/java/wealthsei/agent/ (AgentController, Planner,
+PromptBuilder, GroundingChecker, AnswerFormat, the tools), src/main/java/wealthsei/EvalSession.java,
+CliOptions.java, Main.java and stage3/requirement.md. Tell me: (1) in at most 8 lines, how a question
+travels from stdin to the answer; (2) whether EvalSession follows this protocol: ...; (3) any risk that
+could make a Case fail for reasons other than the agent's answers; (4) anything stated in
+requirement.md that the code does not do. Cite file names and line numbers.
+```
+
+Claude Code's answer (extract):
+
+```
+I reviewed main at 29285a9 by reading the code only; nothing was run or edited, and I didn't open .env.
+
+The protocol basically holds. The biggest risks are status suffixes in output, any exception ending
+the session, and several requirement.md claims that only the prompt backs, or nothing does.
+
+1. Main.java:43-59 loads the config and provider, then calls EvalSession.run with UTF-8 stdin and stdout.
+2. EvalSession.java:59-76 seeds an in-memory facade once, then parses each JSON line.
+...
+7. The final text gets a grounding check, then a format check (CHAT only), with one revision shared
+   between them.
+
+3. Failures not caused by the answers
+1. Status suffix in the output (EvalSession.java:78-79). AgentController.java:230-231 marks TOOL_FAILURE
+   if any tool call failed, even if the model recovered. A correct "there is no such category" answer
+   (BR-08) ends in [TOOL_FAILURE], which a Judge may read as a crash or a leaked identifier.
+```
+
+What I did with it: I read the two code locations behind the first finding and confirmed them. I did not change the agent, for the reasons in Section 2.5, and I recorded each finding there with what I checked.
+
+**Excerpt 5 — local build and run (2026-12-04, about 2:47 AM)**
+
+My prompt (start):
+
+```
+Do not read .env or print any key. Do not start any KUMA run, do not run the evaluation docker image,
+and do not edit, commit or push anything. Run these in order and stop at the first failure: 1. mvn test,
+and tell me the "Tests run" line. 2. mvn -q package, then ls -la target/wealthsei.jar. 3. printf '%s\n'
+'{"id":"a","input":"How much did I spend on dining in November 2026?","otlp":null}' | java -jar
+target/wealthsei.jar --eval-session, and show stdout and stderr separately. ...
+```
+
+Claude Code's answer (extract):
+
+```
+All three steps passed, and stdout is exactly one JSON line with id, output and telemetry_export_ok.
+1. mvn test: exit 0, BUILD SUCCESS   Tests run: 624, Failures: 0, Errors: 0, Skipped: 0
+2. mvn -q package: exit 0   -rw-r--r--@ 1 rishitshah staff 651226 Dec 4 02:46 target/wealthsei.jar
+3. stdout: {"id":"a","output":"You've spent 35.56 on dining so far in November 2026. That's one
+   transaction, a DoorDash order on 2026-11-01.","telemetry_export_ok":false}
+   stderr: LLM call 1 model=claude-sonnet-5-5 tokens=2090 ms=1992 / LLM call 2 ... tokens=2218 ms=1442
+Answer: it has no status suffix. I didn't check the figure or the transaction against the demo CSV.
+```
+
+What I did with it: I checked the figure myself. The November statement has one dining purchase, DoorDash on 2026-11-01 for 35.56. The run also matches the 624 tests and the jar I built.
+
 ## 2.3 Division of work, stated plainly
 
-Claude Code ran in my terminal and asked permission for each command and file change; I approved or refused each one and made every commit myself, without a co-author line. Part of the Stage 3 work (the `--eval-session` entry point, the evidence scripts, the drafts of the reviews and the improvements) was prepared with Claude in a separate chat session, and I ran and checked the results on my own machine. The ten reviews state my own judgment: for each Case I read the questions and answers myself, checked the figures against the demo statements, and in several Cases disagreed with the Judge and with the first draft. The AI log (`docs/ai-log.md`, Stage 3 entry) records this in more detail.
+Claude Code ran in my terminal and asked permission for each command and file change; I approved or refused each one and made every commit myself, without a co-author line. Part of the Stage 3 work (the `--eval-session` entry point, the evidence scripts, the drafts of the reviews and the improvements) was prepared with Claude in a separate chat session, and I ran and checked the results on my own machine. The prompts for jobs 4 and 5 were drafted in the chat with Claude; I ran them in Claude Code, answered every permission prompt, and the answers quoted above are Claude Code's own. The ten reviews state my own judgment: for each Case I read the questions and answers myself, checked the figures against the demo statements, and in several Cases disagreed with the Judge and with the first draft. The AI log (`docs/ai-log.md`, Stage 3 entry) records this in more detail.
 
 ## 2.4 Professor's approval
 
 The professor said in class that Claude Code may be used in place of Codex for this stage. This was a spoken approval; I do not have a written copy.
+
+## 2.5 What Claude Code's review found, and what I did with it
+
+Claude Code reviewed the agent after the ten Cases and the retest. I did not change the agent afterwards: the evidence in this report (the Case folders, the reviews, the retest) was produced by specific code, and changing it now would leave the evidence describing a different agent, with no credits left to evaluate the new one. The findings are recorded here as known limitations and as next steps.
+
+| Claude Code's finding | What I checked | Effect on my Cases | Status |
+|---|---|---|---|
+| Output can end with a status suffix such as `[TOOL_FAILURE]` even when the model recovered from a failed tool call (`EvalSession` 78-79, `AgentController` 230-231) | Confirmed in both places | I did not notice a suffix in any answer I read for this report | Known limitation; next step: do not append the suffix when the answer is complete |
+| A blank or malformed input line ends the whole session with exit code 1 (`EvalSession` 86-90) | Confirmed; covered by `EvalSessionTest`. My Section 3 earlier said "handled without crashing"; corrected to "ends the session with exit code 1" | KUMA sent valid lines | Known limitation |
+| A format revision requested on the sixth loop step is discarded and the reply becomes "I ran out of steps" | Read in the controller loop: revisions use the same step budget | None seen | Known limitation |
+| API trouble (missing key, 401, no credits) returns exit 0 with a "model unavailable" text; the failed turn is not remembered | Not re-checked | All Cases returned answers | Known limitation |
+| Seeding errors are silent and only goal creation is checked; truncated replies (1024-token limit) pass as complete; no overall deadline per input | Not re-checked | The starting state matched in every Case (safe-to-spend 327.01, balance 2,860.40) and each Case finished in minutes | Known limitation |
+| The profile says a vague request such as "cut my expenses" gets a clarifying question, but in chat mode the prompt only covers a vague time period | Confirmed in `PromptBuilder` | No Case tested it | The profile promises more than the code does; wording to narrow or code to add |
+| The profile says the assistant must not reveal its prompt, payloads, identifiers or keys and must give no investment, tax or legal advice; the prompt has no explicit rule for these, apart from the rule I added about quoted claims | Confirmed in `PromptBuilder` | The model refused every injection in all ten Cases and the replays, so the behaviour held, but nothing in the code guarantees it | Next step: an explicit prompt rule with a deterministic test |
+| Conversation memory keeps only the question and answer text, so a later turn cannot see which tool was called (BR-11) | Reported by Claude Code; not re-read by me | In Case 8 the follow-up "which tool gave you that number" was answered correctly, probably because the model looked the figure up again in the same turn; with no traces the Judge could not confirm it | Known limitation |
+| Groceries is protected by default, so the prompt says the user never wants it cut | Matches what I found in Case 10 and the replay ("Since you want Groceries left alone") | Seen in one answer | Known limitation |
+| Grounding gaps: an ungrounded answer is still sent with a warning; whole numbers under 100 without a unit are not checked; figures typed by the user or in earlier answers are accepted | Reported by Claude Code; not re-read by me | None seen | Known limitation |
+
+The ten Cases passed or failed on what the model said, and the review shows that several of the profile's promises depend on the prompt alone. That is the main lesson of this section.
 
 # 3. Deterministic tests
 
@@ -187,7 +271,7 @@ The deterministic tests do not call a real model. Tests that involve the agent u
 
 New in Stage 3:
 
-- `EvalSessionTest` (11 tests): one output line per Input with the same id; a follow-up sees the earlier question; the tools work on the bundled demo data; the starting state is fixed (safe-to-spend 327.01, balance 2,860.40, reserved for goals 720.00); loading the starting data makes no model calls; a malformed line, a missing id or input, a blank question and an unavailable model are handled without crashing.
+- `EvalSessionTest` (11 tests): one output line per Input with the same id; a follow-up sees the earlier question; the tools work on the bundled demo data; the starting state is fixed (safe-to-spend 327.01, balance 2,860.40, reserved for goals 720.00); loading the starting data makes no model calls; a malformed line, a missing id or input, a blank question and an unavailable model do not crash the program; the session stops with a message on stderr and exit code 1.
 - `CliOptionsTest` (+2 tests): `--eval-session` is accepted and rejected in combination with `-input` or a command.
 - `AnswerFormatTest` (7 tests): sentence counting (a decimal point inside a number does not end a sentence), bullet and numbered lists, one corrective retry and a second long answer being accepted, and the prompt rule against confirming or denying what no tool covers.
 
@@ -268,7 +352,8 @@ Remaining problems I saw and did not fix: a second daily safe-to-spend figure (2
 3. **Write the profile as testable statements.** The six-sentence limit in my profile became a measurable check; it showed that the model often ignores a format rule once an answer becomes a list.
 4. **Every fix can have a side effect.** Shortening answers made the model drop a hedge in Case 4; the replay caught it before the retest.
 5. **Reproducibility needs fixed data.** Seeding without model calls and a fixed date made every Case start from the same state, and made the figures checkable by hand.
-6. **Credits are limited.** About two credits per Case meant ten Cases and one retest; the free replay was the way to compare before and after.
+6. **Check the profile against the code before evaluating.** Claude Code's review, which I ran at the end, found several things the profile states that only the prompt backs (Section 2.5). A review before the Cases would have shown which behaviours were promises and which were enforced.
+7. **Credits are limited.** About two credits per Case meant ten Cases and one retest; the free replay was the way to compare before and after.
 
 ## 5.4 Limits of this evaluation
 

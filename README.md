@@ -249,6 +249,8 @@ Each `docker run` evaluates one Case. The requirement profile given to KUMA is [
 
 **Improvements and retest.** Answers now follow the six-sentence, no-list rule through a check with one retry; forecast and what-if results say whether everyday spending is included; ambiguous follow-ups cover each earlier category; and the assistant does not confirm or deny facts that no tool covers. Retest: one official Case (R1, Judge pass) and a replay of the ten original prompts (format violations 11 of 30 answers before, 0 of 30 after). See [`stage3/retest-review.md`](stage3/retest-review.md) and [`stage3/retest/`](stage3/retest/). The original ten Cases are kept unchanged.
 
+**Claude Code.** Used for read-only checks before the Cases, one controlled edit of the requirement profile, and, at the end, a review of the final agent for the KUMA evaluation and a local build and run; excerpts and findings are in Section 2 of the report.
+
 **Tests.** 624 deterministic JUnit tests (`mvn test`), none of which calls a real model. Stage 3 added `EvalSessionTest`, `AnswerFormatTest` and two `CliOptionsTest` tests.
 
 ## Project documents
