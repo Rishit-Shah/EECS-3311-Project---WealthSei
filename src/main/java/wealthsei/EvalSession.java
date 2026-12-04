@@ -16,6 +16,7 @@ import wealthsei.agent.AgentStatus;
 import wealthsei.facade.WealthSeiFacade;
 import wealthsei.facade.WealthSeiFactory;
 import wealthsei.llm.Json;
+import wealthsei.llm.LLMException;
 import wealthsei.llm.LLMProvider;
 import wealthsei.llm.LLMRequest;
 import wealthsei.llm.LLMResponse;
@@ -51,12 +52,14 @@ public final class EvalSession {
     /**
      * Answers every input line from {@code in} until end of input.
      *
-     * @return 0 when the input ended normally, 1 when a line could not be answered
+     * @return 0 when the input ended normally, 1 when a line could not be answered, including when a model call failed and
+     *         the agent could only give its model-unavailable fallback
      */
     public static int run(BufferedReader in, PrintStream out, PrintStream err, LLMProvider provider, LlmConfig config) throws IOException {
+        SwitchableProvider model = new SwitchableProvider(new UnavailableLLMProvider());
         WealthSeiFacade facade;
         try {
-            facade = seededFacade(provider, config);
+            facade = seededFacade(model, provider, config);
         } catch (IOException | RuntimeException e) {
             err.println("Evaluation failed: could not load the starting data: " + e.getMessage());
             return 1;
@@ -74,7 +77,14 @@ public final class EvalSession {
                 if (request.get("id") == null || !(input instanceof String question)) {
                     throw new IllegalArgumentException("each line needs an id and a text input");
                 }
+                model.resetFailure();
                 AgentResult result = facade.ask(question);
+                // A failed model call is an execution failure, not an answer to be judged. A reply the agent could not use
+                // also ends as MODEL_UNAVAILABLE, but the provider did not fail, so that one is still returned.
+                if (result.status() == AgentStatus.MODEL_UNAVAILABLE && model.failure() != null) {
+                    err.println("Evaluation failed on input " + id + ": the model call failed: " + model.failure().getMessage());
+                    return 1;
+                }
                 String output = result.status() == AgentStatus.COMPLETED ? result.answer()
                         : result.answer() + " [" + result.status() + "]";
                 Map<String, Object> reply = new LinkedHashMap<>();
@@ -96,9 +106,13 @@ public final class EvalSession {
 
     /** A new in-memory facade loaded with the demo data, with the same steps as {@code demo/load-demo.sh}. */
     static WealthSeiFacade seededFacade(LLMProvider provider, LlmConfig config) throws IOException {
+        return seededFacade(new SwitchableProvider(new UnavailableLLMProvider()), provider, config);
+    }
+
+    private static WealthSeiFacade seededFacade(SwitchableProvider model, LLMProvider provider, LlmConfig config)
+            throws IOException {
         // The starting data is loaded with the model switched off, so every Case starts from identical data and the import makes
         // no model calls: transactions the rules cannot place stay "uncategorized". The model is switched on for the questions.
-        SwitchableProvider model = new SwitchableProvider(new UnavailableLLMProvider());
         WealthSeiFacade facade = WealthSeiFactory.inMemory(model, config, () -> TODAY);
         ByteArrayOutputStream sink = new ByteArrayOutputStream();
         PrintStream quiet = new PrintStream(sink, true, StandardCharsets.UTF_8);
@@ -137,9 +151,13 @@ public final class EvalSession {
         return facade;
     }
 
-    /** Forwards every request to one provider that can be replaced once the starting data is loaded. */
+    /**
+     * Forwards every request to one provider that can be replaced once the starting data is loaded, and remembers whether
+     * that provider failed since the last reset.
+     */
     private static final class SwitchableProvider implements LLMProvider {
         private volatile LLMProvider target;
+        private volatile LLMException failure;
 
         SwitchableProvider(LLMProvider target) {
             this.target = target;
@@ -149,9 +167,22 @@ public final class EvalSession {
             this.target = next;
         }
 
+        void resetFailure() {
+            failure = null;
+        }
+
+        LLMException failure() {
+            return failure;
+        }
+
         @Override
         public LLMResponse complete(LLMRequest request) {
-            return target.complete(request);
+            try {
+                return target.complete(request);
+            } catch (LLMException e) {
+                failure = e;
+                throw e;
+            }
         }
     }
 

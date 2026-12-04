@@ -133,11 +133,22 @@ class EvalSessionTest {
     }
 
     @Test
-    void whenTheModelIsUnavailableTheAnswerSaysSo() throws IOException {
-        assertEquals(0, EvalSession.run(new BufferedReader(new StringReader(request("1", "hi") + "\n")),
+    void whenTheModelIsUnavailableTheSessionFailsWithoutAReply() throws IOException {
+        assertEquals(1, EvalSession.run(new BufferedReader(new StringReader(request("1", "hi") + "\n")),
                 new PrintStream(stdout, true, StandardCharsets.UTF_8), new PrintStream(stderr, true, StandardCharsets.UTF_8),
                 new wealthsei.llm.UnavailableLLMProvider(), LlmConfig.none()));
+        assertTrue(replies().isEmpty(), "a failed model call is not returned as an answer");
+        assertTrue(stderr.toString(StandardCharsets.UTF_8).contains("the model call failed"));
+    }
+
+    @Test
+    void anUnusableModelReplyIsStillReturnedAsAnAnswer() throws IOException {
+        // empty twice: the first reply and the repair request, with no LLMException from the provider
+        model.thenReply(LLMResponse.text(""));
+        model.thenReply(LLMResponse.text(""));
+        assertEquals(0, run(request("1", "hi")));
         String output = (String) replies().get(0).get("output");
         assertTrue(output.contains("MODEL_UNAVAILABLE"), output);
+        assertEquals(2, model.requests().size());
     }
 }
