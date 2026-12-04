@@ -15,7 +15,7 @@ This file covers only what was run after the improvements: one official KUMA ret
 Not changed on purpose: the agent still declines bank-side requests (Cases 2, 3, 4) and still does not claim to change data, because the Judge's issues there asked for behaviour the requirement file rules out.
 Not done: sending OpenTelemetry traces. The Judge still reports `claim_coverage: unavailable` and sees 0 spans; this is the main limit on the evaluation and is listed as future work.
 
-Tests: 624 JUnit tests pass with 0 failures (617 before, 7 added in `AnswerFormatTest`; last run 2026-12-04).
+Tests: 625 JUnit tests pass with 0 failures (617 before, 7 added in `AnswerFormatTest`; last run 2026-12-04).
 
 ## Official retest R1
 
