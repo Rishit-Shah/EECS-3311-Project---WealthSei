@@ -25,6 +25,10 @@ public class ForecastTool implements Tool {
 
     public static final String NAME = "forecast";
 
+    /** Said in every result so the answer can explain why this lowest balance differs from the what-if tools. */
+    static final String BASIS = "Projection of known income, bills and recurring payments only. It leaves out everyday "
+            + "spending, which the safe-to-spend allowance stands for, so real balances will usually be lower than this.";
+
     private final AnalyticsService analytics;
     private final Supplier<LocalDate> today;
 
@@ -64,6 +68,7 @@ public class ForecastTool implements Tool {
         data.put("type", "forecast");
         data.put("days", days);
         data.put("startBalance", forecast.days().get(0).balance().amount());
+        data.put("basis", BASIS);
         data.put("lowestBalance", low.balance().amount());
         data.put("lowestBalanceDate", low.date().toString());
         data.put("endBalance", forecast.days().get(forecast.days().size() - 1).balance().amount());
@@ -80,6 +85,8 @@ public class ForecastTool implements Tool {
         data.put("item", i.description());
         data.put("price", i.price().amount());
         data.put("date", i.date().toString());
+        data.put("basis", "Includes the typical everyday spending, so it can be lower than the forecast tool's lowest balance, "
+                + "which leaves everyday spending out.");
         data.put("lowestBalanceWithout", i.lowestBefore().balance().amount());
         data.put("lowestBalanceWith", i.lowestAfter().balance().amount());
         data.put("lowestBalanceWithDate", i.lowestAfter().date().toString());

@@ -127,6 +127,14 @@ public class AgentController {
             trace.addStep(TraceStep.GROUNDING, "", "", report.grounded() ? "All figures match tool results"
                     : "Not found in tool results: " + String.join(", ", report.ungroundedFigures()));
             if (report.grounded()) {
+                String formatProblem = ctx.task().type() == TaskType.CHAT ? AnswerFormat.problemWith(done.answer()) : null;
+                if (formatProblem != null && revisions < 1) {
+                    revisions++;
+                    trace.addStep(TraceStep.GUARDRAIL, "", "", "Answer broke the format rule; asking for a shorter answer");
+                    ctx.addAssistantText(done.answer());
+                    pending = planner.reviseFormat(ctx, formatProblem);
+                    continue;
+                }
                 return finish(ctx, trace, done.answer(), AgentStatus.COMPLETED, null, impact, report,
                         draftsFor(ctx, done.drafts()));
             }

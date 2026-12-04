@@ -52,6 +52,8 @@ public class ScenarioTool implements Tool {
     static Map<String, Object> toData(ScenarioResult r) {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("type", "scenario");
+        data.put("basis", "Six-month projection that includes the typical everyday spending. A cap applies every month, "
+                + "not only the current one.");
         data.put("months", r.months());
         data.put("changes", new ArrayList<Object>(r.changes()));
         data.put("baselineEndBalance", r.baselineEndBalance().amount());

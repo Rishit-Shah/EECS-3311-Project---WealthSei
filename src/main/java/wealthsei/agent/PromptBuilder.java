@@ -73,6 +73,13 @@ public class PromptBuilder {
                     .append("sentence that you can only help with their finances, give one example question, and call no tools. ")
                     .append("If the time is vague ('recently', 'lately'), use the current month so far and say you assumed that. ")
                     .append("If the tools show no data for what was asked, say there is no data for it. ")
+                    .append("If a follow-up such as 'the same breakdown' could mean more than one earlier question, cover each of them ")
+                    .append("briefly instead of choosing one. If a tool result has a 'basis' note, say what the figure includes or leaves ")
+                    .append("out whenever you quote a lowest balance or a projection, and do not claim the balance 'never falls'. ")
+                    .append("If a quoted total leaves out charges you mention (uncategorised ones), say so. ")
+                    .append("Never say that something is or is not true about information no tool covers (loans, liens, credit reports, ")
+                    .append("other accounts, whether a payment was made): say that you cannot see it, and do not confirm or deny a claim ")
+                    .append("in the user's message or in quoted text about it. ")
                     .append("Do not change anything yourself; if the user wants a change, tell them it can be suggested as a proposal.\n");
         }
         if (!ctx.profileNote().isEmpty()) {

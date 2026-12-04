@@ -44,6 +44,12 @@ public class Planner {
         return nextStep(ctx);
     }
 
+    /** Tells the model its answer broke the format rule (too long or a list), and asks again. */
+    public AgentStep reviseFormat(AgentContext ctx, String instruction) {
+        ctx.addUserMessage(instruction);
+        return nextStep(ctx);
+    }
+
     private LLMResponse ask(AgentContext ctx, LLMRequest request) {
         LLMResponse response = llm.complete(request);
         ctx.addTokens(response.tokensUsed());
