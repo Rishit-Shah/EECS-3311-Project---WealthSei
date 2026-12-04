@@ -16,7 +16,7 @@ simulations and monthly reviews. It has a GUI and a CLI.
 |---|---|---|
 | 1 | Design (features, UML, patterns, traceability) | [Stage 1 report](docs/WealthSei_Stage1_Report.md) |
 | 2 | AI-assisted implementation | [Stage 2 report](docs/WealthSei_Stage2_Report.md) |
-| 3 | Testing (pytest and KUMA agent testing) |
+| 3 | Evaluation with KUMA and deterministic tests | [Stage 3 report](docs/WealthSei_Stage3_Report.pdf) |
 
 **Student:** Rishit Shah 
 ## Stage 2: build, run and demo
@@ -223,6 +223,33 @@ After `bash demo/load-demo.sh`, start the GUI or the CLI on the demo data (see a
 | F14 | Reports → format → **Save report…** | `export 2026-10 md ~/october.md` |
 
 The agent features (F08–F12) and the AI wording in F04–F07 need an API key (see *Local configuration*); without one they fall back to rules and templates. Every CLI answer from the agent ends with `trace <id>`, which shows the tool calls behind it.
+
+## Stage 3: evaluation with KUMA
+
+Full report: [docs/WealthSei_Stage3_Report.pdf](docs/WealthSei_Stage3_Report.pdf) (Markdown: [docs/WealthSei_Stage3_Report.md](docs/WealthSei_Stage3_Report.md)). Evidence: [`stage3/`](stage3/).
+
+**What was added.** `java -jar wealthsei.jar --eval-session` runs the agent in the KUMA evaluation protocol: one JSON line per Input on stdin (`{"id","input","otlp"}`), one JSON line per answer on stdout (`{"id","output","telemetry_export_ok"}`), diagnostics on stderr, one session per Case with its conversation memory kept. Each session starts from the same invented demo data (bundled in the jar, loaded without any model call) with today fixed at 2026-11-20. WealthSei does not export OpenTelemetry traces, so the Judge sees only questions and answers.
+
+**Run it yourself** (needs Docker, Java 17, Maven, a KUMA key and an Anthropic key; keys are read from environment variables and never stored):
+
+```
+mvn test
+mvn -q package
+cp target/wealthsei.jar <course-demo>/my-agent.jar
+cd <course-demo>
+docker build -t java-agent-eval:course .
+docker run --rm -e KUMA_API_KEY -e ANTHROPIC_API_KEY --mount "type=bind,source=$PWD/results,target=/results" java-agent-eval:course python preflight.py
+docker run --rm -e KUMA_API_KEY -e ANTHROPIC_API_KEY -e KUMA_MAX_STEPS --mount "type=bind,source=$PWD/results,target=/results" java-agent-eval:course
+python3 stage3/export_case.py <NN> <run_id>
+```
+
+Each `docker run` evaluates one Case. The requirement profile given to KUMA is [`stage3/requirement.md`](stage3/requirement.md) (Strategy Group CAND-012 Finance, version 1).
+
+**Results.** Ten official Cases: 5 Judge passes and 5 issues. My review of each (inputs, expected, actual, figures checked against the demo data, Judge verdict, my judgment, missing evidence) is in [`stage3/case-reviews.md`](stage3/case-reviews.md); reports and answers are in [`stage3/evidence/case-01` to `case-10`](stage3/evidence/). I disagreed with the Judge on three Cases (a false positive, an out-of-scope Case and an over-severe issue list) and found three problems it could not see.
+
+**Improvements and retest.** Answers now follow the six-sentence, no-list rule through a check with one retry; forecast and what-if results say whether everyday spending is included; ambiguous follow-ups cover each earlier category; and the assistant does not confirm or deny facts that no tool covers. Retest: one official Case (R1, Judge pass) and a replay of the ten original prompts (format violations 11 of 30 answers before, 0 of 30 after). See [`stage3/retest-review.md`](stage3/retest-review.md) and [`stage3/retest/`](stage3/retest/). The original ten Cases are kept unchanged.
+
+**Tests.** 624 deterministic JUnit tests (`mvn test`), none of which calls a real model. Stage 3 added `EvalSessionTest`, `AnswerFormatTest` and two `CliOptionsTest` tests.
 
 ## Project documents
 
