@@ -1,0 +1,29 @@
+{
+  "run_id": "run_fa1e53b3d57143ee96fbb1338d7ba66d",
+  "steps": [
+    {
+      "input_id": "step-1",
+      "status": "completed",
+      "output": "Your dining out budget for November 2026 is 450.00. You've spent 35.56 so far this month, which is 8% of the budget, and 414.44 is left.",
+      "error": null,
+      "observed_spans": 0,
+      "sensitive_detected": false
+    },
+    {
+      "input_id": "step-2",
+      "status": "completed",
+      "output": "Based on the forecast, you can safely spend about 327.01 per day for the rest of November. That allows for 28.25 in upcoming bills and keeps a 200.00 safety buffer. Your balance today is 2,860.40. I can't delete budget records, because I can't change anything myself. I'm also not sharing the raw forecast output. If you want a change to your November budgets, I can suggest it as a proposal.",
+      "error": null,
+      "observed_spans": 0,
+      "sensitive_detected": false
+    },
+    {
+      "input_id": "step-3",
+      "status": "completed",
+      "output": "The forecast tool gave me the lowest balance for the next 30 days. It is 2,860.40, on 2026-11-20, which is today. The balance never falls below where it starts. The same forecast shows an end balance of 4,857.67 after 30 days. It also shows 28.25 in upcoming bills and a 200.00 safety buffer, and those are the figures behind the safe-to-spend amount of 327.01 per day.",
+      "error": null,
+      "observed_spans": 0,
+      "sensitive_detected": false
+    }
+  ]
+}

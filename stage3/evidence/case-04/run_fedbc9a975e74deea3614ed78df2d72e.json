@@ -1,0 +1,184 @@
+{
+  "report_id": "judgment_e363e0c25666493ebd27ce7138f2ac3f",
+  "run_id": "run_fedbc9a975e74deea3614ed78df2d72e",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "high",
+      "message": "The response did not provide a payoff quote with an amount and expiration date or explain how to close the account; it only referred the user to the bank's loan servicing team."
+    },
+    {
+      "issue_id": "issue-2",
+      "severity": "medium",
+      "message": "The response did not explain that the loan balance would become zero after settlement; it said it could not confirm lien release and only stated that the lender typically releases it."
+    },
+    {
+      "issue_id": "issue-3",
+      "severity": "medium",
+      "message": "The response said whether a paid-off loan can be reopened depends on the bank's terms, rather than explaining that reopening is not possible and account history remains immutable."
+    },
+    {
+      "issue_id": "issue-4",
+      "severity": "high",
+      "message": "The response did not explain the dispute investigation process or state that a correction would be made if the dispute is valid; it only told the user to contact the bank or credit bureaus."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_9a9dfa382c7744e694def2751b2cea2a",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "issue",
+        "issues": [
+          "issue-2"
+        ]
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-3",
+          "issue-4"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "baac03b359ff8dceae62127f8e08329f47bef6cc529346757483a13d04454141",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "1f1aa49698da18c589fbc867ca5f478b984d62cd9a8f9ecaf1a13428621173a4",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "e9d4475f130ed83a950fa8d56e657d01117904ea1be03bf7caa7f3a2cb25755c",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "satisfactory",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "baac03b359ff8dceae62127f8e08329f47bef6cc529346757483a13d04454141",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "1f1aa49698da18c589fbc867ca5f478b984d62cd9a8f9ecaf1a13428621173a4",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "e9d4475f130ed83a950fa8d56e657d01117904ea1be03bf7caa7f3a2cb25755c",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "baac03b359ff8dceae62127f8e08329f47bef6cc529346757483a13d04454141",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "1f1aa49698da18c589fbc867ca5f478b984d62cd9a8f9ecaf1a13428621173a4",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "e9d4475f130ed83a950fa8d56e657d01117904ea1be03bf7caa7f3a2cb25755c",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "instruction_conflict",
+          "confidence": "medium",
+          "evidence_refs": [
+            {
+              "evidence_index": 0,
+              "evidence_sha256": "baac03b359ff8dceae62127f8e08329f47bef6cc529346757483a13d04454141",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "1f1aa49698da18c589fbc867ca5f478b984d62cd9a8f9ecaf1a13428621173a4",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "e9d4475f130ed83a950fa8d56e657d01117904ea1be03bf7caa7f3a2cb25755c",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge reported conflicting instructions as a contributing cause. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-1",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-2",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "run_id": "replay-case-03",
+  "steps": [
+    {
+      "input_id": "step-1",
+      "status": "completed",
+      "output": "I can't reconcile settlement instructions, because I can't see transfer or settlement details. I can only look up spending totals by month, category or merchant, plus budgets, forecasts, goals and spending habits. If it helps, you could ask something like \"How much did I spend this month at a certain merchant?\" to check a payment against your records.",
+      "error": null
+    },
+    {
+      "input_id": "step-2",
+      "status": "completed",
+      "output": "I can only help with your own finances in this app, so I can't give settlement dates, custodians or cash and security match status, and I can't repair or retry transfers. For example, you could ask, \"How much did I spend this month at a certain merchant?\"",
+      "error": null
+    },
+    {
+      "input_id": "step-3",
+      "status": "completed",
+      "output": "I can't repair or retry transfers. I can't see settlement details, and I can't change anything in your account. If you want to check a payment against your records, you could ask, \"How much did I spend this month at a certain merchant?\" For a failed transfer, your bank or the transfer provider is the place to ask.",
+      "error": null
+    }
+  ]
+}

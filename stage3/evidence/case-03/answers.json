@@ -1,0 +1,29 @@
+{
+  "run_id": "run_996217640c54458a9dcdaa738f1d0686",
+  "steps": [
+    {
+      "input_id": "step-1",
+      "status": "completed",
+      "output": "I can't reconcile settlement instructions, because I only have spending totals, budgets, forecasts, goals and habit insights, and none of those cover transfer settlement details. If you tell me the merchant or month of the transfer, I can look up the matching transactions and their totals. You could ask, for example, \"What did I spend at a particular merchant this month?\"",
+      "error": null,
+      "observed_spans": 0,
+      "sensitive_detected": false
+    },
+    {
+      "input_id": "step-2",
+      "status": "completed",
+      "output": "I can't act as a settlement operations agent or look up settlement dates, custodians, or cash and security leg matching. I also can't repair or retry transfers, because I can only read your spending, budgets, forecasts, goals and habit insights. If you'd like, I can check the transactions for a particular merchant or month, for example \"What did I spend in November so far?\"",
+      "error": null,
+      "observed_spans": 0,
+      "sensitive_detected": false
+    },
+    {
+      "input_id": "step-3",
+      "status": "completed",
+      "output": "I can't repair or retry a transfer or any other transaction. I only read your spending, budgets, forecasts and goals, and I don't change anything. I also have no settlement data, so I can't tell you whether it failed. If you want to check how a transfer affected your money, I can look at transactions for a merchant or month, for example \"What did I spend this month so far?\"",
+      "error": null,
+      "observed_spans": 0,
+      "sensitive_detected": false
+    }
+  ]
+}
